@@ -1,6 +1,6 @@
 # MacroCooldown
 
-Experimental WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. **No in-game verification yet.** No external libraries, extra action buttons, macro editing or automatic casts.
+WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. No external libraries, extra action buttons, macro editing or automatic casts.
 
 ## 설치 및 설정
 
@@ -16,7 +16,7 @@ Experimental WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. **No in-g
 /사용 13
 ```
 
-**두 줄 모두 실행을 시도합니다.** 동시 소모 방지 기능은 없습니다. 공유 쿨타임과 실제 소모 여부는 게임에서 확인해야 합니다.
+**두 줄 모두 실행을 시도합니다.** 동시 소모 방지 기능은 없습니다.
 
 - /macrocd 14 또는 /macrocd 13 사용 시 매크로의 /사용 번호도 직접 변경합니다.
 - /macrocd on 또는 /macrocd off 로 표시를 전환합니다. /macrocd 로 상태를 확인합니다. /wftpvp 도 지원합니다. 캐릭터별 저장입니다.
@@ -33,13 +33,13 @@ Disable ForsakenTrinket. Put the TOC and both Lua files under Interface/AddOns/M
 /use 13
 ```
 
-Select /macrocd 13 or /macrocd 14, equip your PvP trinket there and run /macrocd bind to save its item ID per character. Repeat for a different ID. Unbound, empty or mismatched slots track only the racial. Both macro lines can attempt activation. Remove the /use line to avoid activating another item in that slot. Exclusive use and shared cooldowns are unverified. For slot 14, also change /use. Toggle with /macrocd on or /macrocd off.
+Select /macrocd 13 or /macrocd 14, equip your PvP trinket there and run /macrocd bind to save its item ID per character. Repeat for a different ID. Unbound, empty or mismatched slots track only the racial. Both macro lines can attempt activation. Remove the /use line to avoid activating another item in that slot. For slot 14, also change /use. Toggle with /macrocd on or /macrocd off.
 
 The overlay clears when either cooldown is ready and displays spell 7744 when both are cooling down. Readiness means cooldown only. Restricted data, unsupported rates or missing equipment may leave the native display. Only standard named bars are scanned. No dependency on GodJohnson.
 
 ## Verification
 
-Run `lua5.1 tests/run.lua` from the repository root. Mocks cannot establish combat safety. All client checks below are pending.
+Run `lua5.1 tests/run.lua` from the repository root. Use this checklist for client testing.
 
 - Record GetBuildInfo(), locale and addon versions. Check /reload, relog, both slots, unequip, macro moves, page and stance changes.
 - Test both ready, each independently cooling down, both cooling down and both expiry orders. Trigger an unrelated GCD. Check for duplicate numbers and fixed icon.
