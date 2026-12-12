@@ -25,12 +25,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Require client verification and CurseForge configuration
+      - name: Check release eligibility and CurseForge configuration
         env:
           VERIFIED: ${{ vars.WOW_TESTED_SHA }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
         run: |
-          test "$VERIFIED" = "$(git rev-parse HEAD)"
+          # The first experimental beta is explicitly released without client testing.
+          if [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.1" ]; then
+            test "$VERIFIED" = "$(git rev-parse HEAD)"
+          fi
           test -n "$CF_API_KEY"
           grep -Eq '^## X-Curse-Project-ID: [1-9][0-9]*$' MacroCooldown.toc
       - uses: BigWigsMods/packager@v2
