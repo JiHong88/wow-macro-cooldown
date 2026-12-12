@@ -10,7 +10,7 @@ C_Spell = {GetSpellCooldown=function(id) assert(id == 7744) return spell end,
 local function loadModule(path) assert(loadfile(path))("MacroCooldown", ns) end
 loadModule("Cooldown.lua")
 local function check(expected, event)
-    local delay, start, length = ns.evaluate({spell=7744,slot=13}, event)
+    local delay, start, length = ns.evaluate({spell=7744,slot=13,itemID=42}, event)
     assert(delay == expected, tostring(delay) .. " expected " .. tostring(expected))
     if delay and delay > 0 then assert(start == 90 and length == 120) end
 end
@@ -36,6 +36,15 @@ enabled=0
 check(nil)
 enabled=1
 item=nil
+check(110)
+item=43
+duration=0
+check(110)
+spell.duration=0
+check(0)
+spell.duration=120
+duration=30
+item="secret"
 check(nil)
 item=42
 now=120
@@ -65,7 +74,8 @@ function GetMacroInfo() return macro end
 function GetLocale() return "koKR" end
 function InCombatLockdown() return combat end
 function wipe(t) for k in pairs(t) do t[k]=nil end end
-C_Timer={NewTimer=function(delay,fn) assert(delay==20.05) expiry=fn return {Cancel=noop} end}
+local expectedDelay=110.05
+C_Timer={NewTimer=function(delay,fn) assert(delay==expectedDelay) expiry=fn return {Cancel=noop} end}
 SlashCmdList={}
 MacroCooldownDB={slot=14,enabled=false}
 loadModule("MacroCooldown.lua")
@@ -75,12 +85,21 @@ combat=true
 SlashCmdList.MACROCOOLDOWN("on")
 assert(not overlay)
 combat=false
+expectedDelay=20.05
+SlashCmdList.MACROCOOLDOWN("bind")
+assert(MacroCooldownDB.itemID==42)
 handler(nil,"PLAYER_REGEN_ENABLED")
 assert(overlay.visible and overlay.cd.length==120)
 combat=true
 now=120
 expiry()
 assert(overlay.visible and rawget(overlay.cd,"length")==nil)
+item=nil
+expectedDelay=90.05
+handler(nil,"PLAYER_EQUIPMENT_CHANGED")
+assert(overlay.cd.length==120)
+SlashCmdList.MACROCOOLDOWN("bind")
+assert(MacroCooldownDB.itemID==42)
 macro="other"
 handler(nil,"ACTIONBAR_PAGE_CHANGED")
 assert(not overlay.visible)

@@ -95,6 +95,7 @@ listener:SetScript("OnEvent", function(self, event, loaded)
         db.enabled = db.enabled ~= false
         db.slot = db.slot == 14 and 14 or 13
         rule.slot = db.slot
+        rule.itemID = db.itemID
         for _, key in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
             "PLAYER_REGEN_DISABLED", "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED",
             "UPDATE_MACROS", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN",
@@ -107,14 +108,21 @@ end)
 SLASH_MACROCOOLDOWN1 = "/macrocd"
 SLASH_MACROCOOLDOWN2 = "/wftpvp"
 SlashCmdList.MACROCOOLDOWN = function(msg)
+    local ko = GetLocale() == "koKR"
     if msg == "13" or msg == "14" then
         db.slot = tonumber(msg)
         rule.slot = db.slot
+    elseif msg == "bind" then
+        local id = GetInventoryItemID("player", db.slot)
+        if (issecretvalue and issecretvalue(id)) or type(id) ~= "number" or id <= 0 then
+            print(name, ko and "장착한 급장을 확인하세요" or "Check equipped trinket", db.slot)
+            return
+        end
+        db.itemID, rule.itemID = id, id
     elseif msg == "on" or msg == "off" then
         db.enabled = msg == "on"
     end
     refresh("command")
-    local ko = GetLocale() == "koKR"
     local status = db.enabled and (ko and "켜짐" or "ON") or (ko and "꺼짐" or "OFF")
-    print(name, status, rule.macro, ko and "매크로 사용 슬롯도 확인하세요" or "Check macro /use slot", db.slot, "/macrocd 13|14|on|off")
+    print(name, status, rule.macro, db.slot, db.itemID or (ko and "급장 미등록" or "No trinket bound"), "/macrocd 13|14|bind|on|off")
 end

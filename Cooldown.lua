@@ -16,11 +16,8 @@ end
 function addon.evaluate(rule, event)
     local spell = C_Spell.GetSpellCooldown(rule.spell)
     local item = GetInventoryItemID("player", rule.slot)
-    if not readable(item) or not item or not spell or not spell.isEnabled then return end
+    if not readable(item) or not spell or not spell.isEnabled then return end
     local now = GetTime()
-    local a, b, enabled = GetInventoryItemCooldown("player", rule.slot)
-    if not readable(enabled) or (enabled ~= 1 and enabled ~= true) then return end
-    local trinket = remaining(a, b, now)
     local start, duration = spell.startTime, spell.duration
     local racial = remaining(start, duration, now)
 
@@ -32,9 +29,18 @@ function addon.evaluate(rule, event)
             return 0
         end
     end
-    if spell.isActive == false or racial == 0 or trinket == 0 then return 0 end
-    if not racial or not trinket then return end
+    if spell.isActive == false or racial == 0 then return 0 end
+    local delay = racial
+    if item and item == rule.itemID then
+        local a, b, enabled = GetInventoryItemCooldown("player", rule.slot)
+        if not readable(enabled) or (enabled ~= 1 and enabled ~= true) then return end
+        local trinket = remaining(a, b, now)
+        if trinket == 0 then return 0 end
+        if not racial or not trinket then return end
+        delay = math.min(racial, trinket)
+    end
+    if not delay then return end
     if start == gcdStart and duration == gcdDuration then return 0 end
     if not readable(spell.modRate) or (spell.modRate or 1) ~= 1 then return end
-    return math.min(racial, trinket), start, duration
+    return delay, start, duration
 end
