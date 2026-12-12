@@ -54,7 +54,11 @@ now=100
 local handler, overlay, expiry
 local noop=function() end
 local methods=setmetatable({
-    SetScript=function(_,_,fn) handler=fn end,
+    SetScript=function(self,key,fn)
+        if key=="OnEvent" then handler=fn else self[key]=fn end
+    end,
+    SetText=function(self,value) self.text=value end,
+    SetEnabled=function(self,value) self.enabled=value end,
     CreateTexture=function(self) return self end,
     GetFrameLevel=function() return 1 end,
     Show=function(self) self.visible=true end,
@@ -62,10 +66,13 @@ local methods=setmetatable({
     Clear=function(self) self.length=nil end,
     SetCooldown=function(self,_,d) self.length=d end,
 }, {__index=function() return noop end})
+local buttons, panel = {}
+methods.CreateFontString=function() return setmetatable({}, {__index=methods}) end
 function CreateFrame(kind,_,parent)
     assert(not combat)
     local frame=setmetatable({visible=false,length=false},{__index=methods})
     if parent and kind=="Frame" then overlay=frame end
+    if kind=="Button" then buttons[#buttons+1]=frame end
     return frame
 end
 ActionButton1={action=1,icon={},GetFrameLevel=methods.GetFrameLevel}
@@ -77,6 +84,16 @@ function wipe(t) for k in pairs(t) do t[k]=nil end end
 local expectedDelay=110.05
 C_Timer={NewTimer=function(delay,fn) assert(delay==expectedDelay) expiry=fn return {Cancel=noop} end}
 SlashCmdList={}
+Settings={
+    RegisterCanvasLayoutCategory=function(frame,name)
+        assert(name=="MacroCooldown")
+        panel=frame
+        return {GetID=function() return 123 end}
+    end,
+    RegisterAddOnCategory=noop,
+    OpenToCategory=function(id) assert(id==123) panel:OnShow() end
+}
+function GetInventoryItemLink() return nil end
 MacroCooldownDB={slot=14,enabled=false}
 loadModule("MacroCooldown.lua")
 handler(listener or {UnregisterEvent=noop,RegisterEvent=noop},"ADDON_LOADED","MacroCooldown")
@@ -105,4 +122,26 @@ handler(nil,"ACTIONBAR_PAGE_CHANGED")
 assert(not overlay.visible)
 SlashCmdList.MACROCOOLDOWN("13")
 assert(MacroCooldownDB.slot==13)
+combat=false
+local gear={[14]=73}
+function GetInventoryItemID(_,slot) return gear[slot] end
+SlashCmdList.MACROCOOLDOWN("ui")
+assert(#buttons==4 and not buttons[1].enabled and buttons[2].enabled)
+buttons[2]:OnClick()
+assert(MacroCooldownDB.slot==14 and MacroCooldownDB.itemID==73)
+gear[13]=88
+handler(nil,"PLAYER_EQUIPMENT_CHANGED")
+assert(buttons[1].enabled)
+combat=true
+handler(nil,"PLAYER_REGEN_DISABLED")
+for _,b in ipairs(buttons) do assert(not b.enabled) b:OnClick() end
+assert(MacroCooldownDB.slot==14 and MacroCooldownDB.itemID==73 and MacroCooldownDB.enabled)
+combat=false
+handler(nil,"PLAYER_REGEN_ENABLED")
+buttons[1]:OnClick()
+assert(MacroCooldownDB.slot==13 and MacroCooldownDB.itemID==88)
+buttons[3]:OnClick()
+assert(not MacroCooldownDB.itemID and not buttons[3].enabled)
+buttons[4]:OnClick()
+assert(not MacroCooldownDB.enabled)
 print("PASS cooldown and mocked UI tests")

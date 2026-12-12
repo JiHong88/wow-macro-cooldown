@@ -1,4 +1,18 @@
-# v0.2.0-beta.1
+# v0.2.0-beta.2
+
+**WoW Forever 1.60.1 · 급장 설정 UI / Trinket settings**
+
+ESC → 설정 → 애드온 → MacroCooldown에서 착용한 급장을 클릭해 등록하세요. 위쪽(13) 또는 아래쪽(14) 슬롯과 아이템 ID가 캐릭터별로 저장됩니다. 기존 등록 정보는 유지됩니다.
+
+- `/macrocd ui`로 설정창을 열 수 있습니다.
+- 등록 해제와 쿨타임 표시 전환을 지원합니다. 전투 중에는 설정 버튼이 잠깁니다.
+- 매크로의 `/사용` 번호는 직접 맞춰 주세요. 같은 슬롯에 다른 장신구를 장착하면 그 장신구가 사용될 수 있습니다.
+
+Open Settings → AddOns → MacroCooldown or type `/macrocd ui`. Click the upper (13) or lower (14) trinket to save the slot and item ID together. Existing bindings and slash commands are preserved. You can clear the binding or toggle the overlay outside combat. Match the macro's `/use` slot manually.
+
+[Setup / 설치 안내](https://github.com/JiHong88/wow-macro-cooldown#readme)
+
+## v0.2.0-beta.1
 
 **WoW Forever 1.60.1 Beta**
 

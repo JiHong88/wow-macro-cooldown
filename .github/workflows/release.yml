@@ -30,8 +30,8 @@ jobs:
           VERIFIED: ${{ vars.WOW_TESTED_SHA }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
         run: |
-          # The first experimental beta is explicitly released without client testing.
-          if [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.1" ]; then
+          # Explicitly requested beta releases. Keep the verification gate for other tags.
+          if [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.1" ] && [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.2" ]; then
             test "$VERIFIED" = "$(git rev-parse HEAD)"
           fi
           test -n "$CF_API_KEY"

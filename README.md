@@ -4,7 +4,7 @@ WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. No external libraries,
 
 ## 설치 및 설정
 
-기존 ForsakenTrinket을 끄고 Interface/AddOns/MacroCooldown/ 안에 MacroCooldown.toc 및 Lua 파일 두 개를 설치합니다. 13번 슬롯에 PvP 급장을 장착하고 /macrocd 13 다음 /macrocd bind 를 입력합니다. 14번 슬롯이면 /macrocd 14 로 먼저 선택합니다. bind는 선택한 슬롯의 아이템 ID를 저장하므로 실제 급장인지 확인한 후 실행하세요. 다른 등급의 급장으로 교체하면 다시 등록합니다.
+기존 ForsakenTrinket을 끄고 Interface/AddOns/MacroCooldown/ 안에 MacroCooldown.toc 및 Lua 파일 두 개를 설치합니다. PvP 급장을 장착하고 ESC → 설정 → 애드온 → MacroCooldown에서 위쪽(13) 또는 아래쪽(14) 급장 등록 버튼을 누르세요. /macrocd ui 로도 열 수 있습니다. 캐릭터별로 즉시 저장되며, 다른 등급의 급장으로 바꾸면 다시 등록합니다. 기존 /macrocd bind 명령도 지원합니다.
 
 등록 전, 빈 슬롯, 등록 ID 불일치 시 의지만 추적합니다. 이 설정은 표시만 바꿉니다. 아래 /사용 13 은 다른 장신구도 사용하므로 이를 원하지 않으면 해당 줄을 빼세요.
 
@@ -33,7 +33,7 @@ Disable ForsakenTrinket. Put the TOC and both Lua files under Interface/AddOns/M
 /use 13
 ```
 
-Select /macrocd 13 or /macrocd 14, equip your PvP trinket there and run /macrocd bind to save its item ID per character. Repeat for a different ID. Unbound, empty or mismatched slots track only the racial. Both macro lines can attempt activation. Remove the /use line to avoid activating another item in that slot. For slot 14, also change /use. Toggle with /macrocd on or /macrocd off.
+Equip your PvP trinket, open Settings → AddOns → MacroCooldown (or /macrocd ui) and click Bind upper trinket (13) or Bind lower trinket (14). This saves the slot and item ID per character. Repeat for a different ID. Unbound, empty or mismatched slots track only the racial. Both macro lines can attempt activation. Remove the /use line to avoid activating another item in that slot. For slot 14, also change /use. Toggle with /macrocd on or /macrocd off.
 
 The overlay clears when either cooldown is ready and displays spell 7744 when both are cooling down. Readiness means cooldown only. Restricted data, unsupported rates or missing equipment may leave the native display. Only standard named bars are scanned. No dependency on GodJohnson.
 
