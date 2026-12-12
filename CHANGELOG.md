@@ -1,4 +1,11 @@
-# v0.2.0-beta.2
+# v0.3.0-dev
+
+- 주문책과 가방에서 항목을 끌어 놓아 매크로 그룹을 만들 수 있습니다. 전투 밖에서 `/macrocd groups`로 시작하세요.
+- Create a character macro or link an existing macro without editing it. Choose a source icon and ANY, ALL, PRIORITY, MIN or MAX for each group.
+- Display policy never selects casts. Commands run in order and can consume multiple items or equip gear.
+- Existing WOTF_PVP settings are preserved.
+
+## v0.2.0-beta.2
 
 **WoW Forever 1.60.1 · 급장 설정 UI / Trinket settings**
 

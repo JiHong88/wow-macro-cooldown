@@ -1,10 +1,32 @@
 # MacroCooldown
 
-WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. No external libraries, extra action buttons, macro editing or automatic casts.
+WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. Combine cooldowns on standard action bars without libraries or extra action buttons.
 
-## 설치 및 설정
+## 매크로 그룹 만들기 · 0.3.0 개발 버전
 
-기존 ForsakenTrinket을 끄고 Interface/AddOns/MacroCooldown/ 안에 MacroCooldown.toc 및 Lua 파일 두 개를 설치합니다. PvP 급장을 장착하고 ESC → 설정 → 애드온 → MacroCooldown에서 위쪽(13) 또는 아래쪽(14) 급장 등록 버튼을 누르세요. /macrocd ui 로도 열 수 있습니다. 캐릭터별로 즉시 저장되며, 다른 등급의 급장으로 바꾸면 다시 등록합니다. 기존 /macrocd bind 명령도 지원합니다.
+기존 ForsakenTrinket을 끄고 MacroCooldown 폴더를 Interface/AddOns/에 넣은 뒤 게임을 다시 시작하세요. 0.2 버전의 급장 설정은 그대로 유지됩니다.
+
+1. 전투 밖에서 `/macrocd groups` 또는 설정 → 애드온 → MacroCooldown → 매크로 그룹 관리를 엽니다.
+2. 새 그룹에 고유한 매크로 이름을 입력합니다. 한글은 보통 5글자까지 가능합니다. WOTF_PVP는 기존 급장 전용입니다.
+3. 주문책 또는 가방에서 최대 5개를 끌어 놓습니다. 기존 줄에 놓으면 교체됩니다. 위 버튼으로 순서를 바꾸고 아이콘 버튼으로 표시할 그림을 고릅니다.
+4. ANY 버튼을 눌러 표시 정책을 바꿉니다. 미리보기에 마우스를 올려 생성될 명령을 확인하세요.
+5. 매크로 생성 및 저장 → 매크로 집기를 누르고 원하는 기본 단축바 칸에 놓습니다. 직접 작성한 매크로가 있다면 이름을 정확히 입력하고 기존 매크로에 표시만 연결을 선택하세요.
+
+**정책은 표시만 결정합니다.** 매크로는 버튼을 누를 때마다 위에서부터 명령을 시도합니다. 두 줄이 함께 실행되거나 글로벌 쿨타임으로 다음 줄이 실패할 수 있습니다. 가방에 있는 착용 장비는 사용 시 장착될 수 있습니다. 소모품 개수, 충전 횟수, 자원, 대상 조건으로 시전을 자동 선택하지 않습니다.
+
+| 정책 | 표시 기준 |
+| --- | --- |
+| ANY | 하나라도 준비되면 숨기고 모두 대기 중이면 첫 항목 표시 |
+| ALL | 모두 준비될 때까지 순서상 첫 대기 항목 표시 |
+| PRIORITY | 첫 보유 항목만 추적하며 준비되면 숨김 |
+| MIN | 대기 중인 항목 중 남은 시간이 가장 짧은 항목 |
+| MAX | 대기 중인 항목 중 남은 시간이 가장 긴 항목 |
+
+보유하지 않은 아이템은 건너뜁니다. 필요한 쿨타임을 읽지 못하면 기본 표시로 돌아갑니다. 그룹 삭제 시 실제 매크로는 남습니다. 외부에서 수정한 매크로는 그룹을 삭제한 뒤 표시만 다시 연결하세요. 기존 매크로 연결 시 아이콘은 오버레이에만 적용됩니다.
+
+## 기존 WOTF_PVP 설정
+
+PvP 급장을 장착하고 ESC → 설정 → 애드온 → MacroCooldown에서 위쪽(13) 또는 아래쪽(14) 급장 등록 버튼을 누르세요. /macrocd ui 로도 열 수 있습니다. 캐릭터별로 즉시 저장되며, 다른 등급의 급장으로 바꾸면 다시 등록합니다. 기존 /macrocd bind 명령도 지원합니다.
 
 등록 전, 빈 슬롯, 등록 ID 불일치 시 의지만 추적합니다. 이 설정은 표시만 바꿉니다. 아래 /사용 13 은 다른 장신구도 사용하므로 이를 원하지 않으면 해당 줄을 빼세요.
 
@@ -25,7 +47,15 @@ WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. No external libraries,
 
 ## English setup
 
-Disable ForsakenTrinket. Put the TOC and both Lua files under Interface/AddOns/MacroCooldown/. Equip an on-use PvP trinket in slot 13. Create one macro named WOTF_PVP with the explicit Will of the Forsaken icon and drag it onto a default bar.
+Disable ForsakenTrinket, install the whole MacroCooldown folder under Interface/AddOns/ and restart WoW.
+
+In 0.3.0 development builds, open `/macrocd groups` outside combat. Name a group (16 bytes max), drop up to five spells or bag items, pick a fixed icon and click the policy to cycle. Hover Preview, create a character macro, then pick it up and place it on a standard bar. Alternatively, enter an existing macro name and link its display only. Removing a group keeps its macro.
+
+ANY clears when any source is ready. ALL shows the first active cooldown until all are ready. PRIORITY follows the first present source. MIN and MAX select the shortest or longest active timer. Missing items are skipped. The macro attempts each line in order regardless of display policy. Multiple effects can fire, gear may be equipped and the global cooldown can block subsequent lines.
+
+### Legacy WOTF_PVP preset
+
+Equip an on-use PvP trinket in slot 13. Create one macro named WOTF_PVP with the explicit Will of the Forsaken icon and drag it onto a default bar.
 
 ```
 #showtooltip Will of the Forsaken
@@ -47,10 +77,6 @@ Run `lua5.1 tests/run.lua` from the repository root. Use this checklist for clie
 - Repeat with default UI alone and with GodJohnson. Check combat transitions, clicks, keybinds, restricted values, blocked actions, Lua errors and taint logs. Verify recovery after combat.
 
 [Forever spell fields](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/SpellSharedDocumentation.lua) limit isOnGCD reliability to SPELL_UPDATE_COOLDOWN. The addon remembers matching readable times. Item-only GCDs and missed events need testing.
-
-## Extension design
-
-Only the WOTF_PVP preset ships. Future rules can map macro names to a fixed icon, ordered spell/item/slot sources and a policy. Proposed semantics use ANY to clear when any source is ready, ALL to clear when all are ready, PRIORITY for the first listed source, and MIN/MAX for shortest/longest active time. No custom rule editor yet.
 
 ## Release
 

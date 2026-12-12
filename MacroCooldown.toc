@@ -1,10 +1,12 @@
 ## Interface: 16001
 ## Title: MacroCooldown
 ## X-Curse-Project-ID: 1869339
-## Notes: Combined cooldown for Will of the Forsaken and a PvP trinket
-## Notes-koKR: 포세이큰의 의지와 PvP 급장 통합 쿨타임
+## Notes: Create or link macros and combine spell and item cooldowns on existing action bars
+## Notes-koKR: 기존 단축바 매크로에 주문과 아이템의 쿨타임을 함께 표시합니다
 ## Version: @project-version@
 ## SavedVariablesPerCharacter: MacroCooldownDB
 
 Cooldown.lua
+Groups.lua
+Editor.lua
 MacroCooldown.lua

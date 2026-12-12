@@ -95,6 +95,8 @@ Settings={
 }
 function GetInventoryItemLink() return nil end
 MacroCooldownDB={slot=14,enabled=false}
+loadModule("Groups.lua")
+loadModule("Editor.lua")
 loadModule("MacroCooldown.lua")
 handler(listener or {UnregisterEvent=noop,RegisterEvent=noop},"ADDON_LOADED","MacroCooldown")
 assert(MacroCooldownDB.slot==14 and not MacroCooldownDB.enabled)
@@ -126,7 +128,7 @@ combat=false
 local gear={[14]=73}
 function GetInventoryItemID(_,slot) return gear[slot] end
 SlashCmdList.MACROCOOLDOWN("ui")
-assert(#buttons==4 and not buttons[1].enabled and buttons[2].enabled)
+assert(#buttons==5 and not buttons[1].enabled and buttons[2].enabled)
 buttons[2]:OnClick()
 assert(MacroCooldownDB.slot==14 and MacroCooldownDB.itemID==73)
 gear[13]=88
@@ -144,4 +146,27 @@ buttons[3]:OnClick()
 assert(not MacroCooldownDB.itemID and not buttons[3].enabled)
 buttons[4]:OnClick()
 assert(not MacroCooldownDB.enabled)
+-- Two independent groups on separate action slots share one expiry timer.
+local firstFrame=overlay
+ActionButton2={action=2, icon={}, GetFrameLevel=methods.GetFrameLevel}
+function GetActionInfo(slot) return "macro",slot end
+local manual="second"
+function GetMacroInfo(id)
+    if id==1 then return "A",11,"first" end
+    return "B",22,manual
+end
+local groups=MacroCooldownDB.groups
+groups[1]={macro="A",texture=11,macroIcon=11,body="first",sources={{kind="spell",id=7744}},policy="ANY"}
+groups[2]={macro="B",texture=22,macroIcon=22,body="second",sources={{kind="item",id=7}},policy="MIN"}
+C_Item={GetItemCount=function() return 1 end, GetItemCooldown=function() return 110,20,true end}
+methods.SetTexture=function(self,id) self.texture=id end
+expectedDelay=10.05
+SlashCmdList.MACROCOOLDOWN("on")
+assert(firstFrame.visible and firstFrame.texture==11 and firstFrame.cd.length==120)
+assert(overlay~=firstFrame and overlay.visible and overlay.texture==22 and overlay.cd.length==20)
+manual="changed externally"
+expectedDelay=90.05
+handler(nil,"UPDATE_MACROS")
+assert(not overlay.visible and firstFrame.visible)
 print("PASS cooldown and mocked UI tests")
+assert(loadfile("tests/groups.lua"))(ns)

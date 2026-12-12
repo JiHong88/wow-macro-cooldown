@@ -10,7 +10,12 @@ local function matches(button)
     if (issecretvalue and issecretvalue(slot)) or not slot then return false end
     local kind, id = GetActionInfo(slot)
     if issecretvalue and (issecretvalue(kind) or issecretvalue(id)) then return false end
-    return kind == "macro" and id and GetMacroInfo(id) == rule.macro
+    if kind ~= "macro" or not id then return end
+    local macro = GetMacroInfo(id)
+    if macro == rule.macro then return rule end
+    for _, group in ipairs(db.groups) do
+        if group.macro == macro and addon.sameMacro(group, id) then return group end
+    end
 end
 
 local function createOverlay(button)
@@ -25,7 +30,7 @@ local function createOverlay(button)
     local texture = frame:CreateTexture(nil, "ARTWORK")
     texture:SetAllPoints()
     texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    texture:SetTexture(C_Spell.GetSpellTexture(rule.spell))
+    frame.art = texture
     frame.cd = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
     frame.cd:SetAllPoints()
     frame.cd:EnableMouse(false)
@@ -43,7 +48,7 @@ local function scan()
             if button then
                 local ok, match = pcall(matches, button)
                 if ok and match then
-                    targets[button] = true
+                    targets[button] = match
                 elseif overlays[button] then
                     overlays[button]:Hide()
                 end
@@ -52,14 +57,15 @@ local function scan()
     end
 end
 
-local function draw(button, delay, start, duration)
+local function draw(button, group, delay, start, duration)
     local frame = overlays[button]
-    if not delay or not matches(button) then
+    if not delay or matches(button) ~= group then
         if frame then frame:Hide() end
         return
     end
     frame = frame or createOverlay(button)
     if not frame then return end
+    frame.art:SetTexture(group.texture or C_Spell.GetSpellTexture(group.spell))
     if delay == 0 then frame.cd:Clear() else frame.cd:SetCooldown(start, duration) end
     frame:Show()
 end
@@ -69,15 +75,21 @@ local function refresh(event)
     if event ~= "SPELL_UPDATE_COOLDOWN" and event ~= "BAG_UPDATE_COOLDOWN"
         and event ~= "expiry" then scan() end
     if not next(targets) then return end
-    local ok, delay, start, duration = pcall(addon.evaluate, rule, event)
-    if not db.enabled or not ok then delay = nil end
-    for button in pairs(targets) do
-        if not pcall(draw, button, delay, start, duration) and overlays[button] then
+    local results, nextExpiry = {}, nil
+    for button, group in pairs(targets) do
+        if not results[group] then
+            local ok, delay, start, duration = pcall(addon.evaluate, group, event)
+            if not db.enabled or not ok then delay = nil end
+            results[group] = {delay, start, duration}
+            if delay and delay > 0 then nextExpiry = math.min(nextExpiry or delay, delay) end
+        end
+        local r = results[group]
+        if not pcall(draw, button, group, r[1], r[2], r[3]) and overlays[button] then
             overlays[button]:Hide()
         end
     end
-    if delay and delay > 0 then
-        timer = C_Timer.NewTimer(delay + 0.05, function()
+    if nextExpiry then
+        timer = C_Timer.NewTimer(nextExpiry + 0.05, function()
             timer = nil
             refresh("expiry")
         end)
@@ -86,6 +98,9 @@ end
 
 local ko = GetLocale() == "koKR"
 local updatePanel, category
+local function openGroups()
+    addon.openEditor(db.groups, function() refresh("groups") end)
+end
 
 local function equipped(slot)
     local id = GetInventoryItemID("player", slot)
@@ -144,6 +159,7 @@ local function createSettings()
     local toggle = button(208, 292, "", function() db.enabled = not db.enabled end)
     label(344, "GameFontHighlight", ko and "WOTF_PVP 매크로의 /사용 번호도 선택한 슬롯에 맞춰 주세요. 다른 장신구로 바꾸면 그 장신구가 사용될 수 있습니다."
         or "Match the /use slot in WOTF_PVP to your selection. Swapping gear can activate a different item.")
+    local groupsButton = button(16, 400, ko and "매크로 그룹 관리" or "Manage groups", openGroups)
     updatePanel = function()
         local locked = InCombatLockdown()
         for slot, entry in pairs(rows) do
@@ -163,6 +179,7 @@ local function createSettings()
         status:SetText(info)
         clear:SetEnabled(not locked and db.itemID ~= nil)
         toggle:SetEnabled(not locked)
+        groupsButton:SetEnabled(not locked)
         toggle:SetText(db.enabled and (ko and "표시 끄기" or "Disable overlay") or (ko and "표시 켜기" or "Enable overlay"))
     end
     panel:SetScript("OnShow", updatePanel)
@@ -179,6 +196,7 @@ listener:SetScript("OnEvent", function(self, event, loaded)
         db = type(MacroCooldownDB) == "table" and MacroCooldownDB or {}
         MacroCooldownDB = db
         db.enabled = db.enabled ~= false
+        db.groups = type(db.groups) == "table" and db.groups or {}
         db.slot = db.slot == 14 and 14 or 13
         rule.slot = db.slot
         rule.itemID = db.itemID
@@ -186,7 +204,7 @@ listener:SetScript("OnEvent", function(self, event, loaded)
         for _, key in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
             "PLAYER_REGEN_DISABLED", "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED",
             "UPDATE_MACROS", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN",
-            "UPDATE_SHAPESHIFT_FORM", "PLAYER_EQUIPMENT_CHANGED" }) do self:RegisterEvent(key) end
+            "UPDATE_SHAPESHIFT_FORM", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }) do self:RegisterEvent(key) end
         return
     end
     if event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then createSettings() end
@@ -198,7 +216,10 @@ end)
 SLASH_MACROCOOLDOWN1 = "/macrocd"
 SLASH_MACROCOOLDOWN2 = "/wftpvp"
 SlashCmdList.MACROCOOLDOWN = function(msg)
-    if msg == "ui" and category and not InCombatLockdown() then
+    if msg == "groups" then
+        openGroups()
+        return
+    elseif msg == "ui" and category and not InCombatLockdown() then
         Settings.OpenToCategory(category:GetID())
         return
     elseif msg == "13" or msg == "14" then
@@ -215,5 +236,5 @@ SlashCmdList.MACROCOOLDOWN = function(msg)
     refresh("command")
     if updatePanel then updatePanel() end
     local status = db.enabled and (ko and "켜짐" or "ON") or (ko and "꺼짐" or "OFF")
-    print(name, status, rule.macro, db.slot, db.itemID or (ko and "급장 미등록" or "No trinket bound"), "/macrocd 13|14|bind|on|off")
+    print(name, status, rule.macro, db.slot, db.itemID or (ko and "급장 미등록" or "No trinket bound"), "/macrocd groups|ui|13|14|bind|on|off")
 end
