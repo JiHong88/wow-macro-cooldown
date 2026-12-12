@@ -1,0 +1,10 @@
+package-as: MacroCooldown
+ignore:
+  - .github
+  - .gitignore
+  - assets
+  - tests
+  - README.md
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

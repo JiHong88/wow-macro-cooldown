@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: MacroCooldown
+## Notes: Combined cooldown for Will of the Forsaken and a PvP trinket
+## Notes-koKR: 포세이큰의 의지와 PvP 급장 통합 쿨타임
+## Version: @project-version@
+## SavedVariablesPerCharacter: MacroCooldownDB
+
+Cooldown.lua
+MacroCooldown.lua
