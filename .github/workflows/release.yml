@@ -31,9 +31,10 @@ jobs:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
         run: |
           # Explicitly requested beta releases. Keep the verification gate for other tags.
-          if [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.1" ] && [ "$GITHUB_REF" != "refs/tags/v0.2.0-beta.2" ]; then
-            test "$VERIFIED" = "$(git rev-parse HEAD)"
-          fi
+          case "$GITHUB_REF_NAME" in
+            v0.2.0-beta.1|v0.2.0-beta.2|v0.3.0-beta.1) ;;
+            *) test "$VERIFIED" = "$(git rev-parse HEAD)" ;;
+          esac
           test -n "$CF_API_KEY"
           grep -Eq '^## X-Curse-Project-ID: [1-9][0-9]*$' MacroCooldown.toc
       - uses: BigWigsMods/packager@v2

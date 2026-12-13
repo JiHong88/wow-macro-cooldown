@@ -1,6 +1,7 @@
-# v0.3.0-dev
+# v0.3.0-beta.1
 
 - 주문책과 가방에서 항목을 끌어 놓아 매크로 그룹을 만들 수 있습니다. 전투 밖에서 `/macrocd groups`로 시작하세요.
+- 표시 정책은 시전 순서를 바꾸지 않습니다. 여러 항목이 함께 소모되거나 장비가 교체될 수 있습니다.
 - Create a character macro or link an existing macro without editing it. Choose a source icon and ANY, ALL, PRIORITY, MIN or MAX for each group.
 - Display policy never selects casts. Commands run in order and can consume multiple items or equip gear.
 - Existing WOTF_PVP settings are preserved.

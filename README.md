@@ -2,7 +2,7 @@
 
 WoW Forever 1.60.1 addon based on ForsakenTrinket v0.1.1. Combine cooldowns on standard action bars without libraries or extra action buttons.
 
-## 매크로 그룹 만들기 · 0.3.0 개발 버전
+## 매크로 그룹 만들기 · 0.3.0 베타
 
 기존 ForsakenTrinket을 끄고 MacroCooldown 폴더를 Interface/AddOns/에 넣은 뒤 게임을 다시 시작하세요. 0.2 버전의 급장 설정은 그대로 유지됩니다.
 
@@ -49,7 +49,7 @@ PvP 급장을 장착하고 ESC → 설정 → 애드온 → MacroCooldown에서 
 
 Disable ForsakenTrinket, install the whole MacroCooldown folder under Interface/AddOns/ and restart WoW.
 
-In 0.3.0 development builds, open `/macrocd groups` outside combat. Name a group (16 bytes max), drop up to five spells or bag items, pick a fixed icon and click the policy to cycle. Hover Preview, create a character macro, then pick it up and place it on a standard bar. Alternatively, enter an existing macro name and link its display only. Removing a group keeps its macro.
+In the 0.3.0 beta, open `/macrocd groups` outside combat. Name a group (16 bytes max), drop up to five spells or bag items, pick a fixed icon and click the policy to cycle. Hover Preview, create a character macro, then pick it up and place it on a standard bar. Alternatively, enter an existing macro name and link its display only. Removing a group keeps its macro.
 
 ANY clears when any source is ready. ALL shows the first active cooldown until all are ready. PRIORITY follows the first present source. MIN and MAX select the shortest or longest active timer. Missing items are skipped. The macro attempts each line in order regardless of display policy. Multiple effects can fire, gear may be equipped and the global cooldown can block subsequent lines.
 
